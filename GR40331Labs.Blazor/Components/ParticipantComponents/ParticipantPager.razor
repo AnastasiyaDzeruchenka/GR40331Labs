@@ -1,0 +1,70 @@
+﻿@implements IDisposable
+@rendermode InteractiveServer
+
+@if (ProductService.TotalPages > 0)
+{
+    <div class="btn-group mt-3" role="group" aria-label="Pager">
+        <!-- Кнопка Previous -->
+        <button type="button"
+                class="btn btn-outline-primary @(previousEnabled ? "" : "disabled")"
+                @onclick="@(() => OnPageSelected(ProductService.CurrentPage - 1))">
+            <span aria-hidden="true">&laquo;</span>
+        </button>
+
+        @for (int i = 1; i <= ProductService.TotalPages; i++)
+        {
+            var pageNumber = i;
+            <button type="button"
+                    class="btn btn-outline-primary @(IsActive(pageNumber) ? "active" : "")"
+                    @onclick="@(() => OnPageSelected(pageNumber))">
+                @pageNumber
+            </button>
+        }
+
+        <!-- Кнопка Next -->
+        <button type="button"
+                class="btn btn-outline-primary @(nextEnabled ? "" : "disabled")"
+                @onclick="@(() => OnPageSelected(ProductService.CurrentPage + 1))">
+            <span aria-hidden="true">&raquo;</span>
+        </button>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public IProductService<ContestParticipant> ProductService { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        if (ProductService != null)
+        {
+            ProductService.ListChanged += StateHasChanged;
+        }
+    }
+
+    // Кнопка Previous доступна?
+    bool previousEnabled => ProductService != null && ProductService.CurrentPage > 1;
+
+    // Кнопка Next доступна?
+    bool nextEnabled => ProductService != null && ProductService.CurrentPage < ProductService.TotalPages;
+
+    // Это текущая страница?
+    bool IsActive(int pageNo) => ProductService != null && pageNo == ProductService.CurrentPage;
+
+    // Обработчик клика кнопки
+    async Task OnPageSelected(int pageNo)
+    {
+        if (ProductService != null && pageNo >= 1 && pageNo <= ProductService.TotalPages)
+        {
+            await ProductService.GetProducts(pageNo);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (ProductService != null)
+        {
+            ProductService.ListChanged -= StateHasChanged;
+        }
+    }
+}

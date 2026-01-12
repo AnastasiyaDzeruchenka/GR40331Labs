@@ -1,0 +1,97 @@
+﻿@model IEnumerable<GR40331Labs.Domain.Entities.ContestParticipant>
+
+@{
+    ViewData["Title"] = "Участники конкурса";
+    var request = ViewContext.HttpContext.Request;
+    var returnUrl = request.Path + request.QueryString.ToUriComponent();
+
+    // Получаем список номинаций из ViewData
+    var nominations = ViewData["Nominations"] as IEnumerable<ContestNomination>;
+}
+
+<h2 class="m-3">Участники конкурса</h2>
+
+<div class="row">
+    <!-- Выбор номинации -->
+    <div class="col-2 border-2">
+        <ul class="nav">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle"
+                   data-bs-toggle="dropdown"
+                   href="#"
+                   role="button"
+                   aria-expanded="false">
+                    @ViewData["CurrentNomination"]
+                </a>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item"
+                           asp-controller="Product"
+                           asp-route-category="@null">Все</a>
+                    </li>
+                    @foreach (var nomination in nominations)
+                    {
+                        <li>
+                            <a class="dropdown-item"
+                               asp-controller="Product"
+                               asp-route-category="@nomination.NormalizedName">
+                                @nomination.Name
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </li>
+        </ul>
+    </div><!-- выбор номинации -->
+    <!-- Список участников -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="card-group">
+            @foreach (var participant in Model.OrderByDescending(p => p.VotePoints))
+            {
+                <div class="col-4 p-4">
+                    <div class="card border-dark m-2">
+                        <img class="card-img-top"
+                             src="@participant.Image"
+                             alt="Фото участника"
+                             style="height: 250px; object-fit: cover;" />
+                        <div class="card-body">
+                            <h5 class="card-title">@participant.Name</h5>
+                            <p class="card-text">@participant.Description</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-secondary">
+                                    @participant.VotePoints баллов
+                                </span>
+                                <small class="text-muted">
+                                    @{
+                                        var nominationName = nominations?
+                                        .FirstOrDefault(n => n.Id == participant.ContestNominationId)?
+                                        .Name ?? "Неизвестно";
+                                    }
+                                    @nominationName
+                                </small>
+                            </div>
+                        </div><!-- card-body -->
+                        <div class="card-footer text-center">
+                            <a class="btn btn-outline-primary"
+                               asp-controller="Cart"
+                               asp-action="Add"
+                               asp-route-id="@participant.Id"
+                               asp-route-returnUrl="@returnUrl">
+                                Голосовать <i class="fa-solid fa-heart"></i>
+                            </a>
+                        </div><!-- card-footer -->
+                    </div><!-- card -->
+                </div>
+
+                <!-- col -->
+            }
+        </div>
+    }
+    else
+    {
+        <div class="col-10">
+            <h2 class="text-warning">@ViewData["Error"]</h2>
+        </div>
+    }
+</div><!-- row -->

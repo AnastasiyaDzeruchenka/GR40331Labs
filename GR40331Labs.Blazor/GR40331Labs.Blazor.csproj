@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GR40331Labs.Api\GR40331Labs.Api.csproj" />
+    <ProjectReference Include="..\GR40331Labs.Domain\GR40331Labs.Domain.csproj" />
+    <ProjectReference Include="..\GR40331LabsUI\GR40331LabsUI.csproj" />
+  </ItemGroup>
+
+</Project>

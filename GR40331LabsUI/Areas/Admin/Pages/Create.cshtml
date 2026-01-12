@@ -1,0 +1,58 @@
+﻿@page
+@model GR40331LabsUI.Areas.Admin.Pages.CreateModel
+
+@{
+    ViewData["Title"] = "Создание участника";
+}
+
+<h1>Создать участника</h1>
+<h4>Участник конкурса</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="ContestParticipant.Name" class="control-label"></label>
+                <input asp-for="ContestParticipant.Name" class="form-control" />
+                <span asp-validation-for="ContestParticipant.Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ContestParticipant.Description" class="control-label"></label>
+                <textarea asp-for="ContestParticipant.Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ContestParticipant.Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ContestParticipant.VotePoints" class="control-label"></label>
+                <input asp-for="ContestParticipant.VotePoints" class="form-control" />
+                <span asp-validation-for="ContestParticipant.VotePoints" class="text-danger"></span>
+            </div>
+
+            <!-- Поле для загрузки файла -->
+            <div class="form-group">
+                <label for="ImageFile" class="control-label">Изображение</label>
+                <input type="file" name="ImageFile" id="ImageFile" class="form-control" />
+                <span class="text-danger">@ViewData["ImageError"]</span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ContestParticipant.ContestNominationId" class="control-label"></label>
+                <select asp-for="ContestParticipant.ContestNominationId" class="form-control" asp-items="ViewBag.ContestNominationId">
+                    <option value="">-- Выберите номинацию --</option>
+                </select>
+                <span asp-validation-for="ContestParticipant.ContestNominationId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Создать" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="Index">Назад к списку</a>
+</div>

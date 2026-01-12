@@ -1,0 +1,77 @@
+﻿@implements IDisposable
+@rendermode InteractiveServer
+
+<h3>Список участников</h3>
+
+@if (ProductService == null)
+{
+    <div class="alert alert-danger">
+        Сервис не получен! Проверьте CascadingParameter.
+    </div>
+}
+else if (ProductService.Products == null || !ProductService.Products.Any())
+{
+    <div class="alert alert-info">
+        Участники загружаются...
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Имя участника</th>
+                <th>Баллы</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in ProductService.Products)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>
+                        <span class="badge bg-primary">@item.VotePoints</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-outline-dark btn-sm"
+                                @onclick="@(() => OnParticipantSelected(item.Id))">
+                            Подробно
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [CascadingParameter]
+    public IProductService<ContestParticipant> ProductService { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> ParticipantSelected { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // Подписываемся на изменения
+        if (ProductService != null)
+        {
+            ProductService.ListChanged += () => InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnParticipantSelected(int id)
+    {
+        await ParticipantSelected.InvokeAsync(id);
+    }
+
+    public void Dispose()
+    {
+        // Отписываемся
+        if (ProductService != null)
+        {
+            ProductService.ListChanged -= () => InvokeAsync(StateHasChanged);
+        }
+    }
+}

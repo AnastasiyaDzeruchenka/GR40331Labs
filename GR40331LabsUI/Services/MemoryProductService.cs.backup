@@ -1,0 +1,130 @@
+﻿using GR40331Labs.Domain.Entities;
+using GR40331Labs.Domain.Models;
+
+namespace GR40331LabsUI.Services
+{
+    public class MemoryProductService: IProductService
+    {
+        private List<ContestParticipant> _participants;
+        private List<ContestNomination> _nominations;
+
+        public MemoryProductService(ICategoryService categoryService)
+        {
+            // Получаем номинации
+            var nominationsResponse = categoryService.GetCategoryListAsync().Result;
+            _nominations = nominationsResponse.Data ?? new List<ContestNomination>();
+
+            
+
+            SetupData();
+        }
+        /// <summary>
+        /// Инициализация списков участников
+        /// </summary>
+        private void SetupData()
+        {
+            _participants = new List<ContestParticipant>
+            {
+                new ContestParticipant
+                {
+                    Id = 1,
+                    Name = "Даниил Страхов",
+                    Description = "Выступление с песней 'Лебединая верность'",
+                    VotePoints = 95,
+                    Image = "/images/1.jpg",
+                    ContestNominationId = _nominations.Find(n => n.NormalizedName == "best-vocal")?.Id ?? 1
+                },
+                new ContestParticipant
+                {
+                    Id = 2,
+                    Name = "Иван Петров",
+                    Description = "Танцевальный номер 'В ритме сердца'",
+                    VotePoints = 87,
+                    Image = "/images/6.jpg",
+                    ContestNominationId = _nominations.Find(n => n.NormalizedName == "best-dance")?.Id ?? 2
+                },
+                new ContestParticipant
+                {
+                    Id = 3,
+                    Name = "Мария Козлова",
+                    Description = "Монолог из пьесы 'Гроза'",
+                    VotePoints = 92,
+                    Image = "/images/3.jpg",
+                    ContestNominationId = _nominations.Find(n => n.NormalizedName == "best-actor")?.Id ?? 3
+                },
+                new ContestParticipant
+                {
+                    Id = 4,
+                    Name = "Дмитрий Соколов",
+                    Description = "Джазовая импровизация на саксофоне",
+                    VotePoints = 89,
+                    Image = "/images/4.jpg",
+                    ContestNominationId = _nominations.Find(n => n.NormalizedName == "best-vocal")?.Id ?? 1
+                },
+                new ContestParticipant
+                {
+                    Id = 5,
+                    Name = "Данила Козлов",
+                    Description = "Современный танец 'Полёт души'",
+                    VotePoints = 84,
+                    Image = "/images/5.jpg",
+                    ContestNominationId = _nominations.Find(n => n.NormalizedName == "best-dance")?.Id ?? 2
+                }
+            };
+        }
+        public Task<ResponseData<List<ContestParticipant>>> GetParticipantListAsync(string? category)
+        {
+            // Id номинации для фильтрации
+            int? nominationId = null;
+
+            // Если требуется фильтрация, находим Id номинации
+            if (category != null)
+            {
+                nominationId = _nominations
+                    .Find(n => n.NormalizedName.Equals(category))
+                    ?.Id;
+            }
+
+            // Фильтруем участников
+            var data = _participants
+                .Where(p => nominationId == null || p.ContestNominationId.Equals(nominationId))
+                .ToList();
+
+            ResponseData<List<ContestParticipant>> result;
+
+            if (data.Count == 0)
+            {
+                result = ResponseData<List<ContestParticipant>>.Error("Нет участников в выбранной номинации");
+            }
+            else
+            {
+                result = ResponseData<List<ContestParticipant>>.OK(data);
+            }
+
+            return Task.FromResult(result);
+        }
+
+        // Остальные методы пока заглушки (реализуем позже)
+        public Task<ResponseData<ContestParticipant>> GetParticipantByIdAsync(int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateParticipantAsync(int id, ContestParticipant participant, IFormFile? formFile)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task DeleteParticipantAsync(int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ResponseData<ContestParticipant>> CreateParticipantAsync(ContestParticipant participant, IFormFile? formFile)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+
+}

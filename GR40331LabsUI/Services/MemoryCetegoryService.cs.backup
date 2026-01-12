@@ -1,0 +1,41 @@
+﻿using GR40331Labs.Domain.Models;
+using GR40331Labs.Domain.Entities;
+
+namespace GR40331LabsUI.Services
+{
+    public class MemoryCetegoryService : ICategoryService
+    {
+        public Task<ResponseData<List<ContestNomination>>> GetCategoryListAsync()
+        {
+            
+            var nominations = new List<ContestNomination>
+            {
+                new ContestNomination
+                {
+                    Id = 1,
+                    Name = "Лучший вокал",
+                    NormalizedName = "best-vocal",
+                    Description = "Номинация за лучшее вокальное исполнение"
+                },
+                new ContestNomination
+                {
+                    Id = 2,
+                    Name = "Лучший танец",
+                    NormalizedName = "best-dance",
+                    Description = "Номинация за лучшее танцевальное выступление"
+                },
+                new ContestNomination
+                {
+                    Id = 3,
+                    Name = "Лучший актёр",
+                    NormalizedName = "best-actor",
+                    Description = "Номинация за лучшее актёрское мастерство"
+                }
+            };
+
+            var result = ResponseData<List<ContestNomination>>.OK(nominations);
+            return Task.FromResult(result);
+        }
+    }
+        
+}

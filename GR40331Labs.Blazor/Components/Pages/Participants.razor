@@ -1,0 +1,81 @@
+﻿@page "/participants"
+@rendermode InteractiveServer
+@using GR40331Labs.Domain.Entities
+@using GR40331Labs.Blazor.Services
+@inject IProductService<ContestParticipant> ProductService
+
+<PageTitle>Участники конкурса</PageTitle>
+
+<div class="container mt-4">
+    <h1 class="mb-4">Участники конкурса</h1>
+    
+    <!-- Отладочная информация -->
+    <div class="alert alert-info mb-4">
+        <p class="mb-1">Текущая страница: @ProductService.CurrentPage</p>
+        <p class="mb-1">Всего страниц: @ProductService.TotalPages</p>
+        <p class="mb-0">Участников на странице: @(ProductService.Products?.Count() ?? 0)</p>
+    </div>
+    
+    <div class="row">
+        <!-- Левый столбец: Список участников -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">Список участников</h3>
+                </div>
+                
+                <div class="card-body">
+                    <!-- ВАЖНО: CascadingValue ДОЛЖЕН быть здесь -->
+                    <CascadingValue Value="ProductService">
+                        @if (ProductService.Products == null || !ProductService.Products.Any())
+                        {
+                            <div class="alert alert-warning">
+                                Нет участников для отображения
+                            </div>
+                        }
+                        else
+                        {
+                            <ParticipantList ParticipantSelected="ShowDetails" />
+                        }
+                    </CascadingValue>
+                </div>
+                
+                <div class="card-footer">
+                    <!-- Пагинация тоже в CascadingValue -->
+                    <CascadingValue Value="ProductService">
+                        <ParticipantPager />
+                    </CascadingValue>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Правый столбец: Детали участника -->
+        <div class="col-md-4">
+            <div class="sticky-top" style="top: 20px;">
+                <ParticipantDetails Participant="SelectedParticipant" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ContestParticipant? SelectedParticipant { get; set; }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        // Загружаем данные при инициализации
+        await ProductService.GetProducts();
+        
+        // Выбираем первого участника по умолчанию
+        if (ProductService.Products != null && ProductService.Products.Any())
+        {
+            SelectedParticipant = ProductService.Products.First();
+        }
+    }
+    
+    private void ShowDetails(int id)
+    {
+        SelectedParticipant = ProductService.Products?.FirstOrDefault(p => p.Id == id);
+        StateHasChanged();
+    }
+}

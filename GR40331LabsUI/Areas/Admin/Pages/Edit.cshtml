@@ -1,0 +1,52 @@
+﻿@page
+@model GR40331LabsUI.Areas.Admin.Pages.EditModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>ContestParticipant</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ContestParticipant.Id" />
+            <div class="form-group">
+                <label asp-for="ContestParticipant.Name" class="control-label"></label>
+                <input asp-for="ContestParticipant.Name" class="form-control" />
+                <span asp-validation-for="ContestParticipant.Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ContestParticipant.Description" class="control-label"></label>
+                <input asp-for="ContestParticipant.Description" class="form-control" />
+                <span asp-validation-for="ContestParticipant.Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ContestParticipant.VotePoints" class="control-label"></label>
+                <input asp-for="ContestParticipant.VotePoints" class="form-control" />
+                <span asp-validation-for="ContestParticipant.VotePoints" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ContestParticipant.Image" class="control-label"></label>
+                <input asp-for="ContestParticipant.Image" class="form-control" />
+                <span asp-validation-for="ContestParticipant.Image" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ContestParticipant.ContestNominationId" class="control-label"></label>
+                <select asp-for="ContestParticipant.ContestNominationId" class="form-control" asp-items="ViewBag.ContestNominationId" ></select>
+                <span asp-validation-for="ContestParticipant.ContestNominationId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+

@@ -1,0 +1,46 @@
+﻿@rendermode InteractiveServer
+@using GR40331Labs.Domain.Entities
+
+@if (Participant != null)
+{
+    <div class="card mt-5" style="width: 100%;">
+        @if (!string.IsNullOrEmpty(Participant.ImageFile))
+        {
+            <img src="@Participant.ImageFile"
+                 class="card-img-top"
+                 alt="@Participant.Name"
+                 style="height: 200px; object-fit: cover;">
+        }
+        else
+        {
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                 style="height: 200px;">
+                <span class="text-muted">Нет изображения</span>
+            </div>
+        }
+
+        <div class="card-body">
+            <h5 class="card-title">@Participant.Name</h5>
+            <p class="card-text">@Participant.Description</p>
+            <h4 class="badge bg-info">@Participant.VotePoints баллов</h4>
+
+            @if (Participant.ContestNomination != null)
+            {
+                <p class="card-text">
+                    <small class="text-muted">Номинация: @Participant.ContestNomination.Name</small>
+                </p>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-5">
+        Выберите участника для просмотра деталей
+    </div>
+}
+
+@code {
+    [Parameter]
+    public ContestParticipant? Participant { get; set; }
+}
